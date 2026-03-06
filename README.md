@@ -24,16 +24,3 @@ Arayüzde kullanılan modern renk şeması:
 * **Scripting:** PowerShell 7
 * **Back-end:** Python (Flask), PostgreSQL
 * **Front-end:** HTML5, CSS3, JavaScript (Vis.js for Topology)
-
-## 📸 Ekran Görüntüleri
-
-### Ana Yönetim Paneli
-![Dashboard Görünümü](web/static/images/dashboard.png)
-*Şu anki taramada 58 cihaz tespit edilmiş, 46 cihaz aktif durumdadır.*
-
-### Excel Rapor Çıktısı
-![Excel Export](web/static/images/export.png)
-*Tüm cihaz verileri marka ve port bilgileriyle raporlanabilir.*
-
----
-© 2026 - **Hüseyin** | İnternet ve Ağ Teknolojileri
