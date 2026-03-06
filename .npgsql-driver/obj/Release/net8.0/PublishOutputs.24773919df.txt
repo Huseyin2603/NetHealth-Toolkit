@@ -1,0 +1,6 @@
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\publish\NpgsqlLoader.dll
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\publish\NpgsqlLoader.deps.json
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\publish\NpgsqlLoader.pdb
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\publish\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\publish\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\publish\Npgsql.dll

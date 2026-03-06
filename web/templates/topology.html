@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>NetHealth-Toolkit :: Topoloji</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">&#9678;</span>
+            <span class="brand-text">NetHealth</span>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="/">&#9632; Dashboard</a></li>
+            <li class="active"><a href="/topology">&#9670; Topoloji</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <small>NetHealth-Toolkit v2.0</small>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="content">
+        <header class="top-bar">
+            <h1>Ag Topolojisi</h1>
+            <div class="top-actions">
+                <button class="btn btn-secondary" onclick="network.fit()">Sigdir</button>
+                <button class="btn btn-primary" onclick="location.reload()">Yenile</button>
+            </div>
+        </header>
+
+        <!-- Topoloji Bilgi Paneli -->
+        <section class="topo-info-bar">
+            <span class="topo-info-item">Toplam: <strong id="infoTotal">0</strong></span>
+            <span class="topo-info-item" style="color:#abdf9d">Aktif: <strong id="infoActive">0</strong></span>
+            <span class="topo-info-item" style="color:#94203b">Pasif: <strong id="infoPassive">0</strong></span>
+        </section>
+
+        <section class="topo-container">
+            <div id="topoNetwork" class="topo-vis"></div>
+        </section>
+
+        <!-- Secili cihaz detay paneli -->
+        <div id="deviceDetail" class="topo-detail-panel" style="display:none">
+            <h3 id="detailTitle">-</h3>
+            <div class="detail-row"><span class="detail-label">IP</span><span class="detail-value" id="detailIP">-</span></div>
+            <div class="detail-row"><span class="detail-label">Hostname</span><span class="detail-value" id="detailHostname">-</span></div>
+            <div class="detail-row"><span class="detail-label">MAC</span><span class="detail-value" id="detailMAC">-</span></div>
+            <div class="detail-row"><span class="detail-label">Marka</span><span class="detail-value" id="detailVendor">-</span></div>
+            <div class="detail-row"><span class="detail-label">Durum</span><span class="detail-value" id="detailStatus">-</span></div>
+            <button class="btn btn-secondary" onclick="document.getElementById('deviceDetail').style.display='none'" style="margin-top:12px;width:100%">Kapat</button>
+        </div>
+    </main>
+
+    <script>
+        const devices = {{ devices | tojson }};
+        const gatewayIP = "{{ gateway }}";
+        let network = null;
+
+        // Istatistikleri guncelle
+        const activeCount = devices.filter(d => d.status === "Active").length;
+        const passiveCount = devices.length - activeCount;
+        document.getElementById("infoTotal").textContent = devices.length;
+        document.getElementById("infoActive").textContent = activeCount;
+        document.getElementById("infoPassive").textContent = passiveCount;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            buildNetwork();
+        });
+
+        function buildNetwork() {
+            const container = document.getElementById("topoNetwork");
+
+            // --- Dugumler (Nodes) ---
+            const nodes = [];
+            const edges = [];
+
+            // Gateway / Modem - merkez dugum
+            nodes.push({
+                id: "gateway",
+                label: "Gateway\n" + gatewayIP,
+                shape: "dot",
+                size: 35,
+                color: {
+                    background: "#2bcab5",
+                    border: "#24a89a",
+                    highlight: { background: "#3dd9c6", border: "#2bcab5" },
+                    hover: { background: "#3dd9c6", border: "#2bcab5" }
+                },
+                font: { color: "#e0e0e0", size: 13, face: "Segoe UI", bold: { color: "#fff" } },
+                shadow: { enabled: true, color: "rgba(43,202,181,0.4)", size: 12 },
+                fixed: { x: true, y: true },
+                x: 0,
+                y: 0
+            });
+
+            // Cihaz dugumleri
+            devices.forEach((dev, i) => {
+                const isActive = dev.status === "Active";
+                const nodeColor = isActive ? "#abdf9d" : "#94203b";
+                const borderColor = isActive ? "#8bc47d" : "#7a1a30";
+                const shadowColor = isActive ? "rgba(171,223,157,0.4)" : "rgba(148,32,59,0.3)";
+
+                let labelText = dev.ip;
+                if (dev.hostname && dev.hostname !== "-") {
+                    labelText = dev.hostname + "\n" + dev.ip;
+                } else if (dev.vendor && dev.vendor !== "-") {
+                    const shortVendor = dev.vendor.length > 20 ? dev.vendor.substring(0, 18) + ".." : dev.vendor;
+                    labelText = shortVendor + "\n" + dev.ip;
+                }
+
+                nodes.push({
+                    id: "dev_" + i,
+                    label: labelText,
+                    shape: "dot",
+                    size: isActive ? 20 : 14,
+                    color: {
+                        background: nodeColor,
+                        border: borderColor,
+                        highlight: { background: nodeColor, border: "#fff" },
+                        hover: { background: nodeColor, border: "#fff" }
+                    },
+                    font: { color: "#ccc", size: 11, face: "Segoe UI" },
+                    shadow: { enabled: true, color: shadowColor, size: 8 },
+                    opacity: isActive ? 1.0 : 0.6,
+                    _deviceData: dev
+                });
+
+                // Gateway'e baglanti
+                edges.push({
+                    from: "gateway",
+                    to: "dev_" + i,
+                    color: {
+                        color: isActive ? "rgba(171,223,157,0.5)" : "rgba(148,32,59,0.3)",
+                        highlight: isActive ? "#abdf9d" : "#94203b",
+                        hover: isActive ? "#abdf9d" : "#94203b"
+                    },
+                    width: isActive ? 2 : 1,
+                    dashes: isActive ? false : [6, 4],
+                    smooth: { type: "continuous", roundness: 0.2 }
+                });
+            });
+
+            // --- vis.js Secenekleri ---
+            const options = {
+                nodes: {
+                    borderWidth: 2,
+                    borderWidthSelected: 3
+                },
+                edges: {
+                    selectionWidth: 1.5
+                },
+                physics: {
+                    enabled: true,
+                    solver: "forceAtlas2Based",
+                    forceAtlas2Based: {
+                        gravitationalConstant: -80,
+                        centralGravity: 0.015,
+                        springLength: 180,
+                        springConstant: 0.04,
+                        damping: 0.85
+                    },
+                    stabilization: {
+                        enabled: true,
+                        iterations: 200,
+                        fit: true
+                    }
+                },
+                interaction: {
+                    hover: true,
+                    tooltipDelay: 150,
+                    zoomView: true,
+                    dragView: true,
+                    navigationButtons: false,
+                    keyboard: { enabled: true }
+                },
+                layout: {
+                    improvedLayout: true
+                }
+            };
+
+            // --- Ag olustur ---
+            const data = {
+                nodes: new vis.DataSet(nodes),
+                edges: new vis.DataSet(edges)
+            };
+
+            network = new vis.Network(container, data, options);
+
+            // Stabilize olduktan sonra physic'i durdur (daha az CPU)
+            network.on("stabilized", () => {
+                network.setOptions({ physics: { enabled: false } });
+            });
+
+            // Dugume tiklaninca detay paneli goster
+            network.on("click", (params) => {
+                if (params.nodes.length > 0) {
+                    const nodeId = params.nodes[0];
+                    if (nodeId === "gateway") {
+                        showDetail({
+                            ip: gatewayIP,
+                            hostname: "Gateway / Modem",
+                            mac: "-",
+                            vendor: "-",
+                            status: "Active"
+                        }, "Gateway");
+                        return;
+                    }
+                    const node = data.nodes.get(nodeId);
+                    if (node && node._deviceData) {
+                        showDetail(node._deviceData, node._deviceData.ip);
+                    }
+                } else {
+                    document.getElementById("deviceDetail").style.display = "none";
+                }
+            });
+        }
+
+        function showDetail(dev, title) {
+            document.getElementById("detailTitle").textContent = title;
+            document.getElementById("detailIP").textContent = dev.ip || "-";
+            document.getElementById("detailHostname").textContent = dev.hostname || "-";
+            document.getElementById("detailMAC").textContent = dev.mac || "-";
+            document.getElementById("detailVendor").textContent = dev.vendor || "-";
+
+            const statusEl = document.getElementById("detailStatus");
+            statusEl.textContent = dev.status || "-";
+            statusEl.style.color = dev.status === "Active" ? "#abdf9d" : "#94203b";
+
+            document.getElementById("deviceDetail").style.display = "block";
+        }
+    </script>
+</body>
+</html>

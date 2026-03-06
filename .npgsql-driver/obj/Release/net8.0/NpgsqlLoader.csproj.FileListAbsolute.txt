@@ -1,0 +1,12 @@
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\bin\Release\net8.0\NpgsqlLoader.deps.json
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\bin\Release\net8.0\NpgsqlLoader.dll
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\bin\Release\net8.0\NpgsqlLoader.pdb
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\NpgsqlLoader.csproj.AssemblyReference.cache
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\NpgsqlLoader.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\NpgsqlLoader.AssemblyInfoInputs.cache
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\NpgsqlLoader.AssemblyInfo.cs
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\NpgsqlLoader.csproj.CoreCompileInputs.cache
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\NpgsqlLoader.dll
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\refint\NpgsqlLoader.dll
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\NpgsqlLoader.pdb
+C:\Users\husey\NetHealth-Toolkit\.npgsql-driver\obj\Release\net8.0\ref\NpgsqlLoader.dll

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>NetHealth-Toolkit :: Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* ── Yeni Rapor Indir Butonu Stili ── */
+        .btn-export {
+            background-color: var(--primary);
+            color: #0b0e13;
+            padding: 8px 18px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            border: 1px solid var(--primary);
+        }
+        .btn-export:hover {
+            background-color: transparent;
+            color: var(--primary);
+        }
+        /* ── Cikis Yap Butonu Stili ── */
+        .btn-logout {
+            color: var(--danger);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+        .btn-logout:hover {
+            color: #ff4b6b;
+        }
+        /* Tablo header yanina buton koymak icin */
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .table-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">&#9678;</span>
+            <span class="brand-text">NetHealth</span>
+        </div>
+        <ul class="sidebar-nav">
+            <li class="active"><a href="/">Dashboard</a></li>
+            <li><a href="/topology">Topoloji</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="/logout" class="btn-logout">&#10006; Çıkış Yap</a><br><br>
+            <small>NetHealth-Toolkit v2.0</small>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="content">
+        <!-- Header -->
+        <header class="top-bar">
+            <h1>Ağ Yönetim Paneli</h1>
+            <div class="top-actions">
+                <span style="color: var(--text-dim); margin-right: 15px; align-self: center;">Hoş geldin, <strong style="color: var(--text);">{{ session['username'] }}</strong></span>
+            </div>
+        </header>
+
+        <!-- Istatistik Kartlari -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Toplam Cihaz</h3>
+                <div class="val">{{ counts.total }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Aktif (Online)</h3>
+                <div class="val text-green" style="color: var(--success);">{{ counts.active }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pasif (Offline)</h3>
+                <div class="val text-gray" style="color: var(--danger);">{{ counts.passive }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Gateway Gecikme</h3>
+                <div class="val" id="gw-latency" style="color: var(--accent);">{{ stats.avg_latency|default(0)|round(1) }} ms</div>
+            </div>
+        </section>
+
+        <!-- Tablo Section -->
+        <section class="table-section" style="margin-top: 40px;">
+            <div class="table-header">
+                <h2 style="font-size: 18px; font-weight: 600; color: var(--primary);">Cihaz Envanteri</h2>
+                
+                <div class="table-actions">
+                    <button class="btn btn-secondary" onclick="updateVendors()">&#8635; Markaları Yenile</button>
+                    <!-- RAPOR INDIR BUTONU BURAYA EKLENDI -->
+                    <a href="/api/export/csv" class="btn-export">&#11123; Rapor İndir (Excel/CSV)</a>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Durum</th>
+                            <th>IP Adresi</th>
+                            <th>Hostname</th>
+                            <th>MAC Adresi</th>
+                            <th>Marka</th>
+                            <th>Açık Portlar</th>
+                            <th>Son Görülme</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in devices %}
+                        <tr>
+                            <td>
+                                {% if d.status == 'active' %}
+                                <span class="status-dot green" style="background-color: var(--success); display: inline-block; width: 10px; height: 10px; border-radius: 50%;"></span>
+                                {% else %}
+                                <span class="status-dot gray" style="background-color: var(--danger); display: inline-block; width: 10px; height: 10px; border-radius: 50%;"></span>
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: 500;">{{ d.ip }}</td>
+                            <td>{{ d.hostname }}</td>
+                            <td class="mac-cell" style="color: var(--text-dim);">{{ d.mac }}</td>
+                            <td>{{ d.vendor }}</td>
+                            <td class="ports-cell">{{ d.openports }}</td>
+                            <td class="date-cell" style="color: var(--text-dim);">{{ d.lastseen.strftime('%Y-%m-%d %H:%M:%S') if d.lastseen else '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 20px;">Henüz cihaz bulunamadı.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function updateVendors() {
+            if(!confirm("Tüm MAC adresleri için marka araması yapılsın mı?")) return;
+            fetch('/api/update-vendors', {method: 'POST'})
+                .then(r => r.json())
+                .then(d => {
+                    alert(d.updated + " cihazın marka bilgisi güncellendi.");
+                    location.reload();
+                });
+        }
+    </script>
+</body>
+</html>
